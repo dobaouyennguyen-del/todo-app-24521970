@@ -36,3 +36,13 @@ export function renameTask(tasks, id, title) {
 export function clearCompleted(tasks) {
   return tasks.filter(task => !task.done)
 }
+
+function normalizeSearch(text) {
+  return text.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd')
+}
+
+export function searchTasks(tasks, query) {
+  const normalized = normalizeSearch(query)
+  if (!normalized) return tasks
+  return tasks.filter(task => normalizeSearch(task.title).includes(normalized))
+}

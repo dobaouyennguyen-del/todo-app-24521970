@@ -37,3 +37,19 @@ test('xóa hàng loạt chỉ các việc đã hoàn thành', async ({ page }) =
   await expect(page.getByRole('checkbox', { name: 'Việc giữ lại' })).toBeVisible()
   await expect(page.getByText('Còn 1 việc')).toBeVisible()
 })
+
+test('tìm công việc bằng từ khóa không dấu và lọc trạng thái', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Todo App – Công việc của tôi' })).toBeVisible()
+  for (const title of ['Học kiểm thử', 'Học GitHub']) {
+    await page.getByLabel('Tên công việc').fill(title)
+    await page.getByRole('button', { name: 'Thêm', exact: true }).click()
+  }
+  await page.getByRole('checkbox', { name: 'Học kiểm thử' }).check()
+  await page.getByRole('searchbox', { name: 'Tìm công việc' }).fill('KIEM THU')
+  await expect(page.getByRole('checkbox', { name: 'Học kiểm thử' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Học GitHub' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Chưa xong', exact: true }).click()
+  await expect(page.getByText('Không tìm thấy công việc phù hợp.')).toBeVisible()
+  await expect(page.getByText('Còn 1 việc')).toBeVisible()
+})

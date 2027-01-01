@@ -4,3 +4,5 @@
 .task-actions{display:flex;gap:6px;flex-shrink:0}.secondary{border:1px solid #dce3dd;border-radius:8px;padding:7px 11px;color:#39644a;background:#f7faf7;font-size:13px}.secondary:hover{background:#eaf3ec}.edit-form{width:100%}.edit-form>label{color:#4a6252}
 
 .bulk-row{display:flex;justify-content:flex-end;margin:0 0 10px}.bulk-delete{font-size:12px}
+
+.search-row{margin-top:18px}.search-row>label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}.search-row input{background:#f7f9f6}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { clearCompleted, countRemaining, createTask, filterTasks, removeTask, renameTask, toggleTask } from './lib/todo.js'
+import { clearCompleted, countRemaining, createTask, filterTasks, removeTask, renameTask, searchTasks, toggleTask } from './lib/todo.js'
 import { loadTasks, saveTasks } from './lib/storage.js'
 
 const FILTERS = [['all', 'Tất cả'], ['active', 'Chưa xong'], ['done', 'Đã xong']]
@@ -8,6 +8,7 @@ export default function App() {
   const [tasks, setTasks] = useState(loadTasks)
   const [title, setTitle] = useState('')
   const [filter, setFilter] = useState('all')
+  const [query, setQuery] = useState('')
   const [error, setError] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editTitle, setEditTitle] = useState('')
@@ -48,12 +49,12 @@ export default function App() {
     }
   }
 
-  const visible = filterTasks(tasks, filter)
+  const visible = searchTasks(filterTasks(tasks, filter), query)
   return (
     <main className="shell">
       <header className="intro">
         <div className="brand-mark" aria-hidden="true">✓</div>
-        <div><p className="eyebrow">MY TASKS</p><h1>Todo App</h1><p className="subtitle">Sắp xếp công việc theo cách của bạn.</p></div>
+        <div><p className="eyebrow">MY TASKS</p><h1>Todo App – Công việc của tôi</h1><p className="subtitle">Sắp xếp công việc theo cách của bạn.</p></div>
       </header>
       <section className="panel" aria-label="Quản lý công việc">
         <form onSubmit={add} noValidate>
@@ -64,6 +65,12 @@ export default function App() {
           </div>
           {error && <p id="task-error" className="error" role="alert">{error}</p>}
         </form>
+        <div className="search-row">
+          <label htmlFor="search-task">Tìm công việc</label>
+          <div className="input-row">
+            <input type="search" id="search-task" placeholder="Nhập từ khóa..." value={query} onChange={event => { setQuery(event.target.value); setEditingId(null) }} />
+          </div>
+        </div>
         <div className="toolbar">
           <nav aria-label="Lọc công việc" className="filters">
             {FILTERS.map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => { setFilter(value); setEditingId(null) }}>{label}</button>)}
@@ -91,7 +98,7 @@ export default function App() {
               </div>
             </>}
           </li>)}
-        </ul> : <div className="empty"><span className="empty-icon" aria-hidden="true">✓</span><p>Không có công việc nào.</p><span>{filter === 'all' ? 'Thêm một công việc để bắt đầu.' : 'Hãy chọn bộ lọc khác để xem công việc.'}</span></div>}
+        </ul> : <div className="empty"><span className="empty-icon" aria-hidden="true">✓</span><p>{query.trim() ? 'Không tìm thấy công việc phù hợp.' : 'Không có công việc nào.'}</p><span>{query.trim() ? 'Thử từ khóa khác hoặc xóa nội dung tìm kiếm.' : filter === 'all' ? 'Thêm một công việc để bắt đầu.' : 'Hãy chọn bộ lọc khác để xem công việc.'}</span></div>}
       </section>
       <footer>Nguyễn Đỗ Bảo Uyên · 24521970</footer>
     </main>
