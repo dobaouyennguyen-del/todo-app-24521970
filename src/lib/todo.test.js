@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+import { countRemaining, createTask, filterTasks, removeTask, toggleTask } from './todo.js'
+
+const tasks = [{ id: 'a', title: 'Học bài', done: false }, { id: 'b', title: 'Đọc sách', done: true }]
+
+describe('createTask — kiểm tra giá trị biên', () => {
+  it('từ chối 0 ký tự', () => expect(() => createTask('', 'id')).toThrow())
+  it('từ chối chỉ có khoảng trắng', () => expect(() => createTask('   ', 'id')).toThrow())
+  it('chấp nhận 1 ký tự', () => expect(createTask('a', 'id')).toEqual({ id: 'id', title: 'a', done: false }))
+  it('chấp nhận 100 ký tự', () => expect(createTask('a'.repeat(100), 'id').title).toHaveLength(100))
+  it('từ chối 101 ký tự', () => expect(() => createTask('a'.repeat(101), 'id')).toThrow())
+  it('loại khoảng trắng ở hai đầu', () => expect(createTask('  Học bài  ', 'id').title).toBe('Học bài'))
+})
+
+describe('Các nghiệp vụ Todo', () => {
+  it('đánh dấu và bỏ đánh dấu mà không sửa mảng gốc', () => {
+    const changed = toggleTask(tasks, 'a')
+    expect(changed[0].done).toBe(true)
+    expect(toggleTask(changed, 'a')[0].done).toBe(false)
+    expect(tasks[0].done).toBe(false)
+  })
+  it('xóa đúng công việc theo id', () => expect(removeTask(tasks, 'a')).toEqual([tasks[1]]))
+  it('lọc tất cả, chưa xong và đã xong', () => {
+    expect(filterTasks(tasks, 'all')).toEqual(tasks)
+    expect(filterTasks(tasks, 'active')).toEqual([tasks[0]])
+    expect(filterTasks(tasks, 'done')).toEqual([tasks[1]])
+  })
+  it('đếm công việc chưa xong', () => expect(countRemaining(tasks)).toBe(1))
+})

@@ -1,0 +1,48 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import App from './App.jsx'
+
+beforeEach(() => localStorage.clear())
+async function add(user, title) {
+  await user.type(screen.getByLabelText('Tên công việc'), title)
+  await user.click(screen.getByRole('button', { name: 'Thêm' }))
+}
+
+describe('Tích hợp giao diện', () => {
+  it('thêm công việc và cập nhật số việc còn lại', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await add(user, 'Học kiểm thử')
+    expect(screen.getByRole('checkbox', { name: 'Học kiểm thử' })).not.toBeChecked()
+    expect(screen.getByText('Còn 1 việc')).toBeInTheDocument()
+  })
+  it('từ chối tên rỗng và không tạo việc', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Thêm' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('1 đến 100')
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+  it('đánh dấu, lọc, xóa và cập nhật bộ đếm', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await add(user, 'Việc A')
+    await user.click(screen.getByRole('checkbox', { name: 'Việc A' }))
+    expect(screen.getByText('Còn 0 việc')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Chưa xong' }))
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Đã xong' }))
+    expect(screen.getByRole('checkbox', { name: 'Việc A' })).toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'Xóa' }))
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+  it('khôi phục từ localStorage sau khi mount lại', async () => {
+    const user = userEvent.setup()
+    const view = render(<App />)
+    await add(user, 'Việc lưu')
+    view.unmount()
+    render(<App />)
+    expect(screen.getByRole('checkbox', { name: 'Việc lưu' })).toBeInTheDocument()
+  })
+})
