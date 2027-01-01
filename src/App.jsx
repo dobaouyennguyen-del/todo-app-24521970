@@ -100,6 +100,12 @@ export default function App() {
           </li>)}
         </ul> : <div className="empty"><span className="empty-icon" aria-hidden="true">✓</span><p>{query.trim() ? 'Không tìm thấy công việc phù hợp.' : 'Không có công việc nào.'}</p><span>{query.trim() ? 'Thử từ khóa khác hoặc xóa nội dung tìm kiếm.' : filter === 'all' ? 'Thêm một công việc để bắt đầu.' : 'Hãy chọn bộ lọc khác để xem công việc.'}</span></div>}
       </section>
+      {new URLSearchParams(window.location.search).get('debug') === '1' && (
+        <section className="debug-panel" aria-label="Thử Crashlytics">
+          <p>Chỉ dùng để thực hành theo dõi lỗi.</p>
+          <button type="button" className="delete" onClick={() => { throw new Error('Lỗi thử Crashlytics') }}>Gây lỗi thử</button>
+        </section>
+      )}
       <footer>Nguyễn Đỗ Bảo Uyên · 24521970</footer>
     </main>
   )
