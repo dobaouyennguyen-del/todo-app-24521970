@@ -32,3 +32,7 @@ export function renameTask(tasks, id, title) {
   const trimmed = validatedTitle(title)
   return tasks.map(task => task.id === id ? { ...task, title: trimmed } : task)
 }
+
+export function clearCompleted(tasks) {
+  return tasks.filter(task => !task.done)
+}

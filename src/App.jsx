@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { countRemaining, createTask, filterTasks, removeTask, renameTask, toggleTask } from './lib/todo.js'
+import { clearCompleted, countRemaining, createTask, filterTasks, removeTask, renameTask, toggleTask } from './lib/todo.js'
 import { loadTasks, saveTasks } from './lib/storage.js'
 
 const FILTERS = [['all', 'Tất cả'], ['active', 'Chưa xong'], ['done', 'Đã xong']]
@@ -70,6 +70,9 @@ export default function App() {
           </nav>
           <p className="remaining" aria-live="polite">Còn {countRemaining(tasks)} việc</p>
         </div>
+        {tasks.some(task => task.done) && <div className="bulk-row">
+          <button className="delete bulk-delete" type="button" onClick={() => { setTasks(previous => clearCompleted(previous)); setEditingId(null) }}>Xóa tất cả đã xong</button>
+        </div>}
         {visible.length ? <ul className="tasks">
           {visible.map(task => <li key={task.id} className={task.done ? 'task done' : 'task'}>
             {editingId === task.id ? <form className="edit-form" onSubmit={saveEdit} noValidate>

@@ -34,7 +34,7 @@ describe('Tích hợp giao diện', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Đã xong' }))
     expect(screen.getByRole('checkbox', { name: 'Việc A' })).toBeChecked()
-    await user.click(screen.getByRole('button', { name: 'Xóa' }))
+    await user.click(screen.getByRole('button', { name: 'Xóa', exact: true }))
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
   it('khôi phục từ localStorage sau khi mount lại', async () => {
@@ -62,4 +62,17 @@ it('đổi tên và lưu công việc sau khi tải lại', async () => {
   view.unmount()
   render(<App />)
   expect(screen.getByRole('checkbox', { name: 'Tên mới' })).toBeInTheDocument()
+})
+
+it('xóa tất cả việc đã xong, giữ lại việc chưa xong', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await add(user, 'Việc chưa xong')
+  await add(user, 'Việc đã xong')
+  await user.click(screen.getByRole('checkbox', { name: 'Việc đã xong' }))
+  await user.click(screen.getByRole('button', { name: 'Xóa tất cả đã xong' }))
+  expect(screen.getByRole('checkbox', { name: 'Việc chưa xong' })).toBeInTheDocument()
+  expect(screen.queryByRole('checkbox', { name: 'Việc đã xong' })).not.toBeInTheDocument()
+  expect(screen.getByText('Còn 1 việc')).toBeInTheDocument()
+  expect(JSON.parse(localStorage.getItem('todos'))).toHaveLength(1)
 })
