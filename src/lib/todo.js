@@ -1,9 +1,13 @@
-export function createTask(title, id = globalThis.crypto.randomUUID()) {
+function validatedTitle(title) {
   const trimmed = title.trim()
   if (trimmed.length < 1 || trimmed.length > 100) {
     throw new Error('Tên công việc phải có từ 1 đến 100 ký tự.')
   }
-  return { id, title: trimmed, done: false }
+  return trimmed
+}
+
+export function createTask(title, id = globalThis.crypto.randomUUID()) {
+  return { id, title: validatedTitle(title), done: false }
 }
 
 export function toggleTask(tasks, id) {
@@ -22,4 +26,9 @@ export function filterTasks(tasks, filter) {
 
 export function countRemaining(tasks) {
   return tasks.filter(task => !task.done).length
+}
+
+export function renameTask(tasks, id, title) {
+  const trimmed = validatedTitle(title)
+  return tasks.map(task => task.id === id ? { ...task, title: trimmed } : task)
 }

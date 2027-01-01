@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { countRemaining, createTask, filterTasks, removeTask, toggleTask } from './lib/todo.js'
+import { countRemaining, createTask, filterTasks, removeTask, renameTask, toggleTask } from './lib/todo.js'
 import { loadTasks, saveTasks } from './lib/storage.js'
 
 const FILTERS = [['all', 'Tất cả'], ['active', 'Chưa xong'], ['done', 'Đã xong']]
@@ -9,6 +9,9 @@ export default function App() {
   const [title, setTitle] = useState('')
   const [filter, setFilter] = useState('all')
   const [error, setError] = useState('')
+  const [editingId, setEditingId] = useState(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [editError, setEditError] = useState('')
   const input = useRef(null)
   useEffect(() => { saveTasks(tasks) }, [tasks])
 
@@ -23,6 +26,25 @@ export default function App() {
     } catch (err) {
       setError(err.message)
       input.current?.focus()
+    }
+  }
+
+  function beginEdit(task) {
+    setEditingId(task.id)
+    setEditTitle(task.title)
+    setEditError('')
+  }
+
+  function saveEdit(event) {
+    event.preventDefault()
+    try {
+      // Validate before scheduling state update.
+      const updated = renameTask(tasks, editingId, editTitle)
+      setTasks(updated)
+      setEditingId(null)
+      setEditError('')
+    } catch (err) {
+      setEditError(err.message)
     }
   }
 
@@ -44,14 +66,27 @@ export default function App() {
         </form>
         <div className="toolbar">
           <nav aria-label="Lọc công việc" className="filters">
-            {FILTERS.map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
+            {FILTERS.map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => { setFilter(value); setEditingId(null) }}>{label}</button>)}
           </nav>
           <p className="remaining" aria-live="polite">Còn {countRemaining(tasks)} việc</p>
         </div>
         {visible.length ? <ul className="tasks">
           {visible.map(task => <li key={task.id} className={task.done ? 'task done' : 'task'}>
-            <label className="task-label"><input type="checkbox" checked={task.done} onChange={() => setTasks(previous => toggleTask(previous, task.id))} /><span>{task.title}</span></label>
-            <button className="delete" type="button" onClick={() => setTasks(previous => removeTask(previous, task.id))}>Xóa</button>
+            {editingId === task.id ? <form className="edit-form" onSubmit={saveEdit} noValidate>
+              <label htmlFor="edit-title">Sửa tên công việc</label>
+              <div className="input-row">
+                <input id="edit-title" autoFocus value={editTitle} onChange={event => { setEditTitle(event.target.value); setEditError('') }} aria-invalid={Boolean(editError)} aria-describedby={editError ? 'edit-error' : undefined} />
+                <button className="primary" type="submit">Lưu</button>
+                <button className="secondary" type="button" onClick={() => setEditingId(null)}>Hủy</button>
+              </div>
+              {editError && <p id="edit-error" className="error" role="alert">{editError}</p>}
+            </form> : <>
+              <label className="task-label"><input type="checkbox" checked={task.done} onChange={() => setTasks(previous => toggleTask(previous, task.id))} /><span>{task.title}</span></label>
+              <div className="task-actions">
+                <button className="secondary" type="button" onClick={() => beginEdit(task)}>Sửa</button>
+                <button className="delete" type="button" onClick={() => setTasks(previous => removeTask(previous, task.id))}>Xóa</button>
+              </div>
+            </>}
           </li>)}
         </ul> : <div className="empty"><span className="empty-icon" aria-hidden="true">✓</span><p>Không có công việc nào.</p><span>{filter === 'all' ? 'Thêm một công việc để bắt đầu.' : 'Hãy chọn bộ lọc khác để xem công việc.'}</span></div>}
       </section>

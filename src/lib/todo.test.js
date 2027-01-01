@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countRemaining, createTask, filterTasks, removeTask, toggleTask } from './todo.js'
+import { countRemaining, createTask, filterTasks, removeTask, renameTask, toggleTask } from './todo.js'
 
 const tasks = [{ id: 'a', title: 'Học bài', done: false }, { id: 'b', title: 'Đọc sách', done: true }]
 
@@ -26,4 +26,15 @@ describe('Các nghiệp vụ Todo', () => {
     expect(filterTasks(tasks, 'done')).toEqual([tasks[1]])
   })
   it('đếm công việc chưa xong', () => expect(countRemaining(tasks)).toBe(1))
+})
+
+describe('renameTask', () => {
+  it('đổi tên, giữ nguyên id và trạng thái', () => {
+    expect(renameTask(tasks, 'b', '  Việc mới  ')).toEqual([tasks[0], { ...tasks[1], title: 'Việc mới' }])
+    expect(tasks[1].title).toBe('Đọc sách')
+  })
+  it('từ chối tên rỗng và quá dài', () => {
+    expect(() => renameTask(tasks, 'a', ' ')).toThrow()
+    expect(() => renameTask(tasks, 'a', 'x'.repeat(101))).toThrow()
+  })
 })
